@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>継続は、設計できる。| Kairos Proposal for teamup_cw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1B2A4A;
+    --ink:#2E4A7A;
+    --cyan:#7FB3D5;
+    --paper:#EDEEF2;
+    --orange:#D65A31;
+    --charcoal:#1A1A1A;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:
+      repeating-linear-gradient(0deg, rgba(46,74,122,0.06) 0px, rgba(46,74,122,0.06) 1px, transparent 1px, transparent 32px),
+      repeating-linear-gradient(90deg, rgba(46,74,122,0.06) 0px, rgba(46,74,122,0.06) 1px, transparent 1px, transparent 32px),
+      var(--paper);
+    color:var(--charcoal);
+    font-family:'Noto Sans JP', sans-serif;
+    line-height:1.8;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3{
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    color:var(--navy);
+  }
+
+  .mono{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.08em;
+  }
+
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* --- corner crop marks --- */
+  .blueprint-frame{
+    position:relative;
+    border:1px solid rgba(27,42,74,0.35);
+  }
+  .blueprint-frame::before,
+  .blueprint-frame::after{
+    content:"";
+    position:absolute;
+    width:20px;
+    height:20px;
+    border:2px solid var(--navy);
+  }
+  .blueprint-frame::before{
+    top:-1px; left:-1px;
+    border-right:none;
+    border-bottom:none;
+  }
+  .blueprint-frame::after{
+    bottom:-1px; right:-1px;
+    border-left:none;
+    border-top:none;
+  }
+
+  /* ================= HEADER ================= */
+  header.topbar{
+    padding:18px 0;
+    border-bottom:1px solid rgba(27,42,74,0.25);
+  }
+  .topbar .wrap{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:12px;
+  }
+  .topbar .brand{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    color:var(--navy);
+    letter-spacing:0.15em;
+  }
+  .topbar .status{
+    color:var(--ink);
+  }
+
+  /* ================= HERO ================= */
+  .hero{
+    padding:70px 0 90px;
+  }
+  .hero-inner{
+    padding:60px 40px;
+    background:rgba(255,255,255,0.5);
+  }
+  .tag-line{
+    display:inline-block;
+    font-size:12px;
+    padding:6px 14px;
+    border:1px solid var(--navy);
+    color:var(--navy);
+    margin-bottom:28px;
+  }
+  .hero h1{
+    font-size:clamp(32px,5.5vw,58px);
+    font-weight:900;
+    line-height:1.35;
+    margin-bottom:24px;
+  }
+  .hero h1 span{
+    display:block;
+    color:var(--ink);
+    font-size:0.55em;
+    font-weight:700;
+    margin-top:10px;
+  }
+  .hero p.lead{
+    max-width:600px;
+    font-size:16px;
+    color:#333;
+    margin-bottom:36px;
+  }
+  .spec-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    font-size:12px;
+  }
+  .spec-row div{
+    padding:6px 12px;
+    border:1px dashed var(--ink);
+    color:var(--ink);
+  }
+
+  /* ================= SECTION HEADS ================= */
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:16px;
+    margin-bottom:48px;
+  }
+  .section-head .num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+    color:var(--orange);
+    font-weight:700;
+  }
+  .section-head h2{
+    font-size:clamp(22px,3.5vw,34px);
+    font-weight:700;
+  }
+  .section{
+    padding:80px 0;
+  }
+  .section.alt{
+    background:rgba(27,42,74,0.03);
+    border-top:1px solid rgba(27,42,74,0.15);
+    border-bottom:1px solid rgba(27,42,74,0.15);
+  }
+
+  /* ================= UNDERSTANDING ================= */
+  .issue-list{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:28px;
+  }
+  .issue{
+    position:relative;
+    padding:26px 22px 26px 60px;
+    background:#fff;
+    border:1px solid rgba(27,42,74,0.2);
+  }
+  .issue .idx{
+    position:absolute;
+    left:18px;
+    top:24px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:20px;
+    color:var(--cyan);
+    font-weight:700;
+  }
+  .issue h3{
+    font-size:16px;
+    margin-bottom:10px;
+    color:var(--navy);
+  }
+  .issue p{
+    font-size:14px;
+    color:#333;
+  }
+  .issue::before{
+    content:"";
+    position:absolute;
+    left:44px;
+    top:0;
+    bottom:0;
+    width:1px;
+    background:repeating-linear-gradient(180deg, var(--cyan) 0 4px, transparent 4px 8px);
+  }
+
+  .understanding-note{
+    margin-top:40px;
+    padding:24px 28px;
+    border-left:4px solid var(--orange);
+    background:#fff;
+    font-size:15px;
+  }
+
+  /* ================= VALUE CARDS ================= */
+  .value-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+  }
+  .value-card{
+    position:relative;
+    padding:32px 24px;
+    background:var(--navy);
+    color:#EDEEF2;
+    overflow:hidden;
+  }
+  .value-card .comp-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--cyan);
+    margin-bottom:18px;
+    display:block;
+  }
+  .value-card h3{
+    color:#fff;
+    font-size:18px;
+    margin-bottom:14px;
+  }
+  .value-card p{
+    font-size:13.5px;
+    color:#CBD5E5;
+  }
+  .value-card .shape{
+    position:absolute;
+    right:-20px;
+    bottom:-20px;
+    width:80px;
+    height:80px;
+    border:2px solid rgba(127,179,213,0.4);
+    border-radius:50%;
+  }
+  .value-card:nth-child(even){
+    background:var(--ink);
+  }
+
+  /* ================= SCHEDULE ================= */
+  .timeline{
+    position:relative;
+    padding-top:30px;
+  }
+  .timeline .ruler{
+    height:2px;
+    background:var(--navy);
+    position:relative;
+    margin-bottom:50px;
+  }
+  .timeline .ruler::before{
+    content:"";
+    position:absolute;
+    top:-6px; left:0;
+    width:100%;
+    height:14px;
+    background-image: repeating-linear-gradient(90deg, var(--navy) 0 1px, transparent 1px 24px);
+  }
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+  }
+  .step{
+    padding:22px 16px;
+    border:1px solid rgba(27,42,74,0.3);
+    background:#fff;
+    position:relative;
+  }
+  .step .step-no{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--orange);
+    font-size:13px;
+    margin-bottom:10px;
+    display:block;
+  }
+  .step h3{
+    font-size:15px;
+    margin-bottom:8px;
+  }
+  .step p{
+    font-size:13px;
+    color:#444;
+  }
+
+  /* ================= CLOSING ================= */
+  .closing{
+    text-align:center;
+    padding:100px 0 110px;
+  }
+  .stamp{
+    display:inline-block;
+    transform:rotate(-6deg);
+    border:3px double var(--orange);
+    color:var(--orange);
+    padding:10px 26px;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:0.2em;
+    margin-bottom:30px;
+  }
+  .closing h2{
+    font-size:clamp(24px,4vw,38px);
+    margin-bottom:20px;
+  }
+  .closing p{
+    max-width:520px;
+    margin:0 auto 40px;
+    font-size:15px;
+    color:#333;
+  }
+  .cta-btn{
+    display:inline-block;
+    background:var(--navy);
+    color:#fff;
+    padding:18px 48px;
+    font-size:15px;
+    font-weight:700;
+    text-decoration:none;
+    border:1px solid var(--navy);
+    position:relative;
+    transition:all .25s ease;
+  }
+  .cta-btn:hover{
+    background:var(--orange);
+    border-color:var(--orange);
+  }
+
+  footer{
+    padding:30px 0;
+    border-top:1px solid rgba(27,42,74,0.25);
+    text-align:center;
+    font-size:11px;
+    color:var(--ink);
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width:820px){
+    .issue-list{grid-template-columns:1fr;}
+    .value-grid{grid-template-columns:1fr;}
+    .steps{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:520px){
+    .hero-inner{padding:40px 20px;}
+    .steps{grid-template-columns:1fr;}
+    .spec-row{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">KAIROS / WEB &amp; SYSTEM</div>
+    <div class="status mono">PROPOSAL FOR: teamup_cw</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-inner blueprint-frame">
+      <span class="tag-line mono">PROPOSAL NO. 2024-TU / SCALE 1:1</span>
+      <h1>
+        継続は、設計できる。
+        <span>teamup_cw様へ &mdash; Kairosからの継続パートナーシップご提案</span>
+      </h1>
+      <p class="lead">
+        単発の受注では終わらせない。案件が増えるほど、体制はほころびやすくなります。
+        私たちKairosは、貴社の制作ラインの一部として長期的に稼働できる「もう一つの制作チーム」でありたいと考えています。
+      </p>
+      <div class="spec-row">
+        <div>WORDPRESS対応</div>
+        <div>継続稼働可</div>
+        <div>予算帯 ¥250,000〜300,000/件</div>
+        <div>REV. 2024</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num mono">FIG.01</span>
+      <h2>見えている課題</h2>
+    </div>
+    <div class="issue-list">
+      <div class="issue">
+        <span class="idx mono">01</span>
+        <h3>依頼増加に対する制作者不足</h3>
+        <p>案件は増えているのに、安定して任せられる制作者が足りていない。属人化した体制では、受注のたびに探す手間が発生します。</p>
+      </div>
+      <div class="issue">
+        <span class="idx mono">02</span>
+        <h3>品質のばらつき</h3>
+        <p>単発の外注では、案件ごとに品質やコミュニケーションの質が変わってしまい、クライアントへの説明責任が難しくなります。</p>
+      </div>
+      <div class="issue">
+        <span class="idx mono">03</span>
+        <h3>WordPressでの構築という前提</h3>
+        <p>貴社の制作基盤であるWordPressを深く理解し、既存の運用フローに馴染む形で動ける実装者が求められています。</p>
+      </div>
+      <div class="issue">
+        <span class="idx mono">04</span>
+        <h3>「毎回の発注」に伴うコスト</h3>
+        <p>新しい制作者を探し、説明し、擦り合わせる。このプロセス自体が、案件増加期には見えないコストになっています。</p>
+      </div>
+    </div>
+    <div class="understanding-note">
+      <strong>Kairosの理解：</strong>
+      貴社が本当に求めているのは「一度きりの制作者」ではなく、任せた分だけ安定してアウトプットが返ってくる
+      「継続可能な制作パートナー」だと私たちは捉えています。
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num mono">FIG.02</span>
+      <h2>Kairosが提供できる価値</h2>
+    </div>
+    <div class="value-grid">
+      <div class="value-card">
+        <span class="comp-label mono">COMPONENT 01</span>
+        <h3>WordPress専門の実装力</h3>
+        <p>オリジナルテーマ構築からカスタム投稿・プラグイン連携まで、貴社の運用ルールに合わせた実装が可能です。</p>
+        <div class="shape"></div>
+      </div>
+      <div class="value-card">
+        <span class="comp-label mono">COMPONENT 02</span>
+        <h3>窓口の一本化</h3>
+        <p>都度の説明コストを削減。一度擦り合わせた基準・トンマナは継続案件全体に引き継がれます。</p>
+        <div class="shape"></div>
+      </div>
+      <div class="value-card">
+        <span class="comp-label mono">COMPONENT 03</span>
+        <h3>安定した稼働キャパシティ</h3>
+        <p>チーム体制のため、繁忙期の受注増にも対応可能。案件を「探す」フェーズを丸ごと巻き取ります。</p>
+        <div class="shape"></div>
+      </div>
+      <div class="value-card">
+        <span class="comp-label mono">COMPONENT 04</span>
+        <h3>予算感に合わせた設計</h3>
+        <p>¥250,000〜300,000のレンジを前提に、過不足のないスコープ設計と工数配分をご提案します。</p>
+        <div class="shape"></div>
+      </div>
+      <div class="value-card">
+        <span class="comp-label mono">COMPONENT 05</span>
+        <h3>Webマーケ視点での実装</h3>
+        <p>貴社のマーケティング事業を理解した上で、計測・改善を見据えたページ構造を意識して制作します。</p>
+        <div class="shape"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num mono">FIG.03</span>
+      <h2>進め方・スケジュールイメージ</h2>
+    </div>
+    <div class="timeline">
+      <div class="ruler"></div>
+      <div class="steps">
+        <div class="step">
+          <span class="step-no mono">STEP 01</span>
+          <h3>顔合わせ・ヒアリング</h3>
+          <p>制作フロー、デザインルール、既存案件の基準をすり合わせます。</p>
+        </div>
+        <div class="step">
+          <span class="step-no mono">STEP 02</span>
+          <h3>トライアル案件</h3>
+          <p>1案件をお任せいただき、品質・スピード・コミュニケーションをご確認いただきます。</p>
+        </div>
+        <div class="step">
+          <span class="step-no mono">STEP 03</span>
+          <h3>レギュラー稼働開始</h3>
+          <p>継続的に案件をお任せいただける体制へ。月あたりの受注上限も事前に共有します。</p>
+        </div>
+        <div class="step">
+          <span class="step-no mono">STEP 04</span>
+          <h3>月次振り返り</h3>
+          <p>稼働状況・品質・改善点を定例で振り返り、長期的なパートナーシップへ育てます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="wrap">
+    <div class="stamp mono">READY TO BUILD</div>
+    <h2>まずは1案件から、<br>relationshipの土台を組みませんか。</h2>
+    <p>
+      トライアルからのスタートで構いません。
+      貴社の制作基盤の一部として、長く並走できるチームであることを、実際の案件でご確認ください。
+    </p>
+    <a href="#" class="cta-btn">Kairosに問い合わせる</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    KAIROS WEB &amp; SYSTEM TEAM &mdash; PROPOSAL FOR teamup_cw &mdash; CONFIDENTIAL DOCUMENT
+  </div>
+</footer>
+
+</body>
+</html>
